@@ -1,10 +1,7 @@
--- Aplikasi Penitipan Makanan Kantin
--- Import: mysql -u root < database/schema.sql
 CREATE DATABASE IF NOT EXISTS db_penitipan_kantin CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE db_penitipan_kantin;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS detail_nota, nota_penjualan, pencairan, stok_harian, produk, pengguna, penitip, gedung;
 SET FOREIGN_KEY_CHECKS = 1;
 
 CREATE TABLE gedung (
@@ -12,7 +9,7 @@ CREATE TABLE gedung (
     nama_gedung        VARCHAR(100) NOT NULL,
     status_operasional ENUM('Aktif','Nonaktif') NOT NULL DEFAULT 'Aktif',
     PRIMARY KEY (id_gedung)
-) ENGINE=InnoDB;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE penitip (
     id_penitip    INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -21,7 +18,7 @@ CREATE TABLE penitip (
     no_rekening   VARCHAR(30)  NULL,
     status_penitip ENUM('Aktif','Nonaktif') NOT NULL DEFAULT 'Aktif',
     PRIMARY KEY (id_penitip)
-) ENGINE=InnoDB;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE pengguna (
     id_pengguna   INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -33,9 +30,8 @@ CREATE TABLE pengguna (
     status_akun   ENUM('Aktif','Nonaktif') NOT NULL DEFAULT 'Aktif',
     PRIMARY KEY (id_pengguna),
     UNIQUE KEY uq_pengguna_username (username),
-    CONSTRAINT fk_pengguna_penitip FOREIGN KEY (id_penitip) REFERENCES penitip (id_penitip)
-        ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+    KEY idx_pengguna_penitip (id_penitip)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE produk (
     id_produk          INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -46,10 +42,8 @@ CREATE TABLE produk (
     komisi_per_pcs     DECIMAL(12,2) NOT NULL DEFAULT 0,
     tanggal_kadaluarsa DATE NULL,
     PRIMARY KEY (id_produk),
-    CONSTRAINT fk_produk_penitip FOREIGN KEY (id_penitip) REFERENCES penitip (id_penitip)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT ck_produk_harga CHECK (harga_jual > 0 AND komisi_per_pcs >= 0 AND komisi_per_pcs <= harga_jual)
-) ENGINE=InnoDB;
+    KEY idx_produk_penitip (id_penitip)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE stok_harian (
     id_stok     INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -62,11 +56,9 @@ CREATE TABLE stok_harian (
     stok_akhir  INT UNSIGNED NOT NULL DEFAULT 0,
     PRIMARY KEY (id_stok),
     UNIQUE KEY uq_stok_harian (id_produk, id_gedung, tanggal),
-    CONSTRAINT fk_stok_produk FOREIGN KEY (id_produk) REFERENCES produk (id_produk)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_stok_gedung FOREIGN KEY (id_gedung) REFERENCES gedung (id_gedung)
-        ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+    KEY idx_stok_produk (id_produk),
+    KEY idx_stok_gedung (id_gedung)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE pencairan (
     id_pencairan        INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -81,11 +73,9 @@ CREATE TABLE pencairan (
     id_pengguna_pencair INT UNSIGNED NULL,
     dibuat_pada         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id_pencairan),
-    CONSTRAINT fk_pencairan_penitip FOREIGN KEY (id_penitip) REFERENCES penitip (id_penitip)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_pencairan_pengguna FOREIGN KEY (id_pengguna_pencair) REFERENCES pengguna (id_pengguna)
-        ON UPDATE CASCADE ON DELETE SET NULL
-) ENGINE=InnoDB;
+    KEY idx_pencairan_penitip (id_penitip),
+    KEY idx_pencairan_pengguna (id_pengguna_pencair)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE nota_penjualan (
     id_nota     INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -98,11 +88,9 @@ CREATE TABLE nota_penjualan (
     PRIMARY KEY (id_nota),
     UNIQUE KEY uq_nota_no (no_nota),
     KEY idx_nota_tanggal (tanggal),
-    CONSTRAINT fk_nota_gedung FOREIGN KEY (id_gedung) REFERENCES gedung (id_gedung)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_nota_pengguna FOREIGN KEY (id_pengguna) REFERENCES pengguna (id_pengguna)
-        ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+    KEY idx_nota_gedung (id_gedung),
+    KEY idx_nota_pengguna (id_pengguna)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE detail_nota (
     id_detail      INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -114,18 +102,14 @@ CREATE TABLE detail_nota (
     komisi_satuan  DECIMAL(12,2) NOT NULL,
     subtotal       DECIMAL(14,2) NOT NULL,
     PRIMARY KEY (id_detail),
-    CONSTRAINT fk_detail_nota FOREIGN KEY (id_nota) REFERENCES nota_penjualan (id_nota)
-        ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_detail_produk FOREIGN KEY (id_produk) REFERENCES produk (id_produk)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_detail_pencairan FOREIGN KEY (id_pencairan) REFERENCES pencairan (id_pencairan)
-        ON UPDATE CASCADE ON DELETE SET NULL,
-    CONSTRAINT ck_detail_jumlah CHECK (jumlah > 0)
-) ENGINE=InnoDB;
+    KEY idx_detail_nota (id_nota),
+    KEY idx_detail_produk (id_produk),
+    KEY idx_detail_pencairan (id_pencairan)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 -- ===== DATA AWAL (password semua akun: password123, segera ganti!) =====
 INSERT INTO gedung (nama_gedung, status_operasional) VALUES
- ('Gedung F', 'Aktif'), ('Gedung G', 'Aktif'), ('Gedung B', 'Nonaktif'), ();
+ ('Gedung F', 'Aktif'), ('Gedung G', 'Aktif'), ('Gedung B', 'Nonaktif');
 
 INSERT INTO penitip (nama_penitip, no_telepon, no_rekening, status_penitip) VALUES
  ('Bu Sari Catering', '081234567890', '1234567890', 'Aktif'),
