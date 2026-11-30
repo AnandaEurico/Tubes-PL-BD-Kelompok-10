@@ -9,7 +9,7 @@ CREATE TABLE gedung (
     nama_gedung        VARCHAR(100) NOT NULL,
     status_operasional ENUM('Aktif','Nonaktif') NOT NULL DEFAULT 'Aktif',
     PRIMARY KEY (id_gedung)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE penitip (
     id_penitip    INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -18,7 +18,7 @@ CREATE TABLE penitip (
     no_rekening   VARCHAR(30)  NULL,
     status_penitip ENUM('Aktif','Nonaktif') NOT NULL DEFAULT 'Aktif',
     PRIMARY KEY (id_penitip)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE pengguna (
     id_pengguna   INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -31,7 +31,7 @@ CREATE TABLE pengguna (
     PRIMARY KEY (id_pengguna),
     UNIQUE KEY uq_pengguna_username (username),
     KEY idx_pengguna_penitip (id_penitip)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE produk (
     id_produk          INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -43,7 +43,7 @@ CREATE TABLE produk (
     tanggal_kadaluarsa DATE NULL,
     PRIMARY KEY (id_produk),
     KEY idx_produk_penitip (id_penitip)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE stok_harian (
     id_stok     INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -58,7 +58,7 @@ CREATE TABLE stok_harian (
     UNIQUE KEY uq_stok_harian (id_produk, id_gedung, tanggal),
     KEY idx_stok_produk (id_produk),
     KEY idx_stok_gedung (id_gedung)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE pencairan (
     id_pencairan        INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -75,7 +75,7 @@ CREATE TABLE pencairan (
     PRIMARY KEY (id_pencairan),
     KEY idx_pencairan_penitip (id_penitip),
     KEY idx_pencairan_pengguna (id_pengguna_pencair)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE nota_penjualan (
     id_nota     INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -90,7 +90,7 @@ CREATE TABLE nota_penjualan (
     KEY idx_nota_tanggal (tanggal),
     KEY idx_nota_gedung (id_gedung),
     KEY idx_nota_pengguna (id_pengguna)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE detail_nota (
     id_detail      INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -105,7 +105,7 @@ CREATE TABLE detail_nota (
     KEY idx_detail_nota (id_nota),
     KEY idx_detail_produk (id_produk),
     KEY idx_detail_pencairan (id_pencairan)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ===== DATA AWAL (password semua akun: password123, segera ganti!) =====
 INSERT INTO gedung (nama_gedung, status_operasional) VALUES
