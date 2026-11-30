@@ -64,6 +64,53 @@ class QueryBuilder
         return $stmt->fetch() ?: null;
     }
 
+    public function insert(array $data): int
+    {
+        $cols = $this->columns(array_keys($data));
+        $keys = array_map(fn ($c) => ':' . $c, $cols);
+        $sql = "INSERT INTO {$this->table} (`" . implode('`,`', $cols) . "`) VALUES (" . implode(',', $keys) . ")";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($this->bind($cols, $data));
+        return (int)$this->pdo->lastInsertId();
+    }
+
+    public function update(array $data): int
+    {
+        $cols = $this->columns(array_keys($data));
+        $sets = array_map(fn ($c) => "`{$c}`=:{$c}", $cols);
+        $sql = "UPDATE {$this->table} SET " . implode(',', $sets) . $this->buildWhere();
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($this->bind($cols, $data) + $this->params);
+        return $stmt->rowCount();
+    }
+
+    public function delete(): int
+    {
+        $sql = "DELETE FROM {$this->table}" . $this->buildWhere();
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($this->params);
+        return $stmt->rowCount();
+    }
+
+    private function columns(array $names): array
+    {
+        foreach ($names as $name) {
+            if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $name)) {
+                throw new InvalidArgumentException('Nama kolom tidak valid.');
+            }
+        }
+        return $names;
+    }
+
+    private function bind(array $cols, array $data): array
+    {
+        $bound = [];
+        foreach ($cols as $col) {
+            $bound[':' . $col] = $data[$col];
+        }
+        return $bound;
+    }
+
     private function buildWhere(): string
     {
         return $this->where ? ' WHERE ' . implode(' AND ', $this->where) : '';

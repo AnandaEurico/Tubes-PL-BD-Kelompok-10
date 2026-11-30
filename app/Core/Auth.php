@@ -39,7 +39,7 @@ class Auth
         $role = self::user()['peran'] ?? '';
         $rules = [
             'Super Admin' => ['dashboard','gedung','penitip','pengguna','produk','stok','penjualan','pencairan','laporan'],
-            'Admin' => ['dashboard','gedung','penitip','pengguna','produk','stok','penjualan','pencairan','laporan'],
+            'Admin' => ['dashboard','gedung','penitip','produk','stok','penjualan','pencairan','laporan'],
             'Penjaga Kantin' => ['dashboard','produk','stok','penjualan','laporan'],
             'Penitip/Supplier' => ['dashboard','produk_milik','pencairan_milik','laporan_milik'],
         ];

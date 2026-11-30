@@ -1,12 +1,10 @@
-CREATE DATABASE IF NOT EXISTS db_penitipan_kantin CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+DROP DATABASE IF EXISTS db_penitipan_kantin;
+CREATE DATABASE db_penitipan_kantin CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE db_penitipan_kantin;
-
-SET FOREIGN_KEY_CHECKS = 0;
-SET FOREIGN_KEY_CHECKS = 1;
 
 CREATE TABLE gedung (
     id_gedung          INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    nama_gedung        VARCHAR(100) NOT NULL,
+    nama_gedung        VARCHAR(50) NOT NULL,
     status_operasional ENUM('Aktif','Nonaktif') NOT NULL DEFAULT 'Aktif',
     PRIMARY KEY (id_gedung)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
@@ -16,7 +14,7 @@ CREATE TABLE penitip (
     nama_penitip  VARCHAR(100) NOT NULL,
     no_telepon    VARCHAR(20)  NOT NULL,
     no_rekening   VARCHAR(30)  NULL,
-    status_penitip ENUM('Aktif','Nonaktif') NOT NULL DEFAULT 'Aktif',
+    status_penitip ENUM('Mahasiswa','Staf','Penitip Luar') NOT NULL DEFAULT 'Staf',
     PRIMARY KEY (id_penitip)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
@@ -39,7 +37,7 @@ CREATE TABLE produk (
     kategori           ENUM('Makanan Berat','Makanan Ringan','Minuman') NOT NULL,
     nama_produk        VARCHAR(100) NOT NULL,
     harga_jual         DECIMAL(12,2) NOT NULL,
-    komisi_per_pcs     DECIMAL(12,2) NOT NULL DEFAULT 0,
+    komisi_per_pcs     DECIMAL(12,2) NOT NULL DEFAULT 1000,
     tanggal_kadaluarsa DATE NULL,
     PRIMARY KEY (id_produk),
     KEY idx_produk_penitip (id_penitip)
@@ -107,14 +105,13 @@ CREATE TABLE detail_nota (
     KEY idx_detail_pencairan (id_pencairan)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
--- ===== DATA AWAL (password semua akun: password123, segera ganti!) =====
 INSERT INTO gedung (nama_gedung, status_operasional) VALUES
  ('Gedung F', 'Aktif'), ('Gedung G', 'Aktif'), ('Gedung B', 'Nonaktif');
 
 INSERT INTO penitip (nama_penitip, no_telepon, no_rekening, status_penitip) VALUES
- ('Bu Sari Catering', '081234567890', '1234567890', 'Aktif'),
- ('Pak Budi Snack',   '082345678901', '0987654321', 'Aktif'),
- ('Kedai Es Segar',   '083456789012', NULL,         'Aktif');
+ ('Bu Sari Catering', '081234567890', '1234567890', 'Penitip Luar'),
+ ('Pak Budi Snack',   '082345678901', '0987654321', 'Staf'),
+ ('Kedai Es Segar',   '083456789012', NULL,         'Mahasiswa');
 
 INSERT INTO pengguna (id_penitip, nama_pengguna, username, password_hash, peran, status_akun) VALUES
  (NULL, 'Super Administrator', 'superadmin', '$2y$10$AcTaSLfgHhd6lYFeKcKw9.6PbODkiJ1t2ZQtjcrY.hkTKTz/rq1jG', 'Super Admin', 'Aktif'),
@@ -124,10 +121,10 @@ INSERT INTO pengguna (id_penitip, nama_pengguna, username, password_hash, peran,
 
 INSERT INTO produk (id_penitip, kategori, nama_produk, harga_jual, komisi_per_pcs, tanggal_kadaluarsa) VALUES
  (1, 'Makanan Berat',  'Nasi Ayam Geprek', 15000, 2000, NULL),
- (1, 'Makanan Berat',  'Nasi Kuning',      10000, 1500, NULL),
- (2, 'Makanan Ringan', 'Keripik Singkong',  5000,  800, DATE_ADD(CURDATE(), INTERVAL 60 DAY)),
- (2, 'Makanan Ringan', 'Roti Cokelat',      6000,  900, DATE_ADD(CURDATE(), INTERVAL 5 DAY)),
- (3, 'Minuman',        'Es Teh Manis',      4000,  700, NULL);
+ (1, 'Makanan Berat',  'Nasi Kuning',      10000, 2000, NULL),
+ (2, 'Makanan Ringan', 'Keripik Singkong',  5000, 1000, DATE_ADD(CURDATE(), INTERVAL 60 DAY)),
+ (2, 'Makanan Ringan', 'Roti Cokelat',      6000, 1000, DATE_ADD(CURDATE(), INTERVAL 5 DAY)),
+ (3, 'Minuman',        'Es Teh Manis',      4000, 1000, NULL);
 
 INSERT INTO stok_harian (id_produk, id_gedung, tanggal, stok_awal, stok_masuk, stok_terjual, stok_akhir) VALUES
  (1, 1, CURDATE(), 0, 30, 0, 30),
