@@ -28,7 +28,8 @@ try {
             verifyCsrf();
             $penggunaModel = new Pengguna();
             $user = $penggunaModel->findActive(trim((string)post('username')));
-            if ($user && password_verify((string)post('password'), $user['password_hash'])) {
+            
+            if ($user && md5((string)post('password')) === $user['password_hash']) {
                 Auth::login($user);
                 redirect('?page=dashboard');
             }
