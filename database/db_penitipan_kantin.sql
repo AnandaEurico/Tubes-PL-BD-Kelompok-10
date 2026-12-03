@@ -112,11 +112,12 @@ INSERT INTO penitip (nama_penitip, no_telepon, no_rekening, status_penitip) VALU
  ('Pak Budi Snack',   '082345678901', '0987654321', 'Staf'),
  ('Kedai Es Segar',   '083456789012', NULL,         'Mahasiswa');
 
-INSERT INTO pengguna (id_penitip, nama_pengguna, username, password_hash, peran, status_akun) VALUES
- (NULL, 'Super Administrator', 'superadmin', '$2y$10$AcTaSLfgHhd6lYFeKcKw9.6PbODkiJ1t2ZQtjcrY.hkTKTz/rq1jG', 'Super Admin', 'Aktif'),
- (NULL, 'Admin Kantin',        'admin',      '$2y$10$AcTaSLfgHhd6lYFeKcKw9.6PbODkiJ1t2ZQtjcrY.hkTKTz/rq1jG', 'Admin', 'Aktif'),
- (NULL, 'Penjaga Gedung A',    'penjaga',    '$2y$10$AcTaSLfgHhd6lYFeKcKw9.6PbODkiJ1t2ZQtjcrY.hkTKTz/rq1jG', 'Penjaga Kantin', 'Aktif'),
- (1,    'Bu Sari',             'supplier',   '$2y$10$AcTaSLfgHhd6lYFeKcKw9.6PbODkiJ1t2ZQtjcrY.hkTKTz/rq1jG', 'Penitip/Supplier', 'Aktif');
+INSERT INTO pengguna (id_penitip, nama_pengguna, username, password_hash, peran, status_akun) values
+(NULL, 'Admin Gedung f', 'penggunaf', md5('password'), 'Admin', 'Aktif'),
+(NULL, 'Super Administrator', 'superadmin', md5('password'), 'Super Admin', 'Aktif'),
+(NULL, 'Admin Kantin',        'admin',      md5('password'), 'Admin', 'Aktif'),
+(NULL, 'Penjaga Gedung A',    'penjaga',    md5('password'), 'Penjaga Kantin', 'Aktif'),
+(1,    'Bu Sari',             'supplier',   md5('password'), 'Penitip/Supplier', 'Aktif');
 
 INSERT INTO produk (id_penitip, kategori, nama_produk, harga_jual, komisi_per_pcs, tanggal_kadaluarsa) VALUES
  (1, 'Makanan Berat',  'Nasi Ayam Geprek', 15000, 2000, NULL),
