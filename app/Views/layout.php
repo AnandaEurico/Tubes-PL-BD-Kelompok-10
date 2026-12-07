@@ -308,13 +308,25 @@ $menus = [
                         <button class="btn primary">Tampilkan</button>
                     </form>
                     <div class="table-wrap">
+                        <?php
+                            $totalJumlah = 0;
+                            $totalPenjualan = 0.0;
+                            $totalKomisi = 0.0;
+                            foreach ($rows as $r) {
+                                $totalJumlah += (int)$r['jumlah'];
+                                $totalPenjualan += (float)$r['subtotal'];
+                                if ($user['peran'] === 'Penitip/Supplier') {
+                                    $totalKomisi += (int)$r['jumlah'] * (float)$r['komisi_satuan'];
+                                }
+                            }
+                        ?>
                         <table>
                             <thead>
                                 <tr>
                                     <?php if ($user['peran'] === 'Penitip/Supplier'): ?>
                                         <th>Nota</th><th>Tanggal</th><th>Produk</th><th>Jumlah</th><th>Subtotal</th><th>Komisi/Pcs</th>
                                     <?php else: ?>
-                                        <th>Nota</th><th>Tanggal</th><th>Gedung</th><th>Petugas</th><th>Total</th>
+                                        <th>Nota</th><th>Tanggal</th><th>Gedung</th><th>Petugas</th><th>Produk</th><th>Penitip</th><th>Jumlah</th><th>Subtotal</th>
                                     <?php endif; ?>
                                 </tr>
                             </thead>
@@ -333,14 +345,33 @@ $menus = [
                                             <td><?= e($r['tanggal']) ?></td>
                                             <td><?= e($r['nama_gedung']) ?></td>
                                             <td><?= e($r['nama_pengguna']) ?></td>
-                                            <td><?= rupiah($r['total']) ?></td>
+                                            <td><?= e($r['nama_produk']) ?></td>
+                                            <td><?= e($r['nama_penitip']) ?></td>
+                                            <td><?= e($r['jumlah']) ?></td>
+                                            <td><?= rupiah($r['subtotal']) ?></td>
                                         <?php endif; ?>
                                     </tr>
                                 <?php endforeach; ?>
                                 <?php if (!$rows): ?>
-                                    <tr><td colspan="6" class="empty">Tidak ada data pada rentang tanggal tersebut.</td></tr>
+                                    <tr><td colspan="<?= $user['peran'] === 'Penitip/Supplier' ? 6 : 8 ?>" class="empty">Tidak ada data pada rentang tanggal tersebut.</td></tr>
                                 <?php endif; ?>
                             </tbody>
+                            <?php if ($rows): ?>
+                                <tfoot>
+                                    <tr>
+                                        <?php if ($user['peran'] === 'Penitip/Supplier'): ?>
+                                            <th colspan="3">Grand Total</th>
+                                            <th><?= $totalJumlah ?></th>
+                                            <th><?= rupiah($totalPenjualan) ?></th>
+                                            <th>Komisi: <?= rupiah($totalKomisi) ?></th>
+                                        <?php else: ?>
+                                            <th colspan="6">Grand Total</th>
+                                            <th><?= $totalJumlah ?></th>
+                                            <th><?= rupiah($totalPenjualan) ?></th>
+                                        <?php endif; ?>
+                                    </tr>
+                                </tfoot>
+                            <?php endif; ?>
                         </table>
                     </div>
                 </section>

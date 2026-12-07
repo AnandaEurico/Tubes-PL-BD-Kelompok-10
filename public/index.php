@@ -79,14 +79,28 @@ try {
         $viewTitle = 'Laporan Penjualan';
         $awal = $_GET['awal'] ?? date('Y-m-01');
         $akhir = $_GET['akhir'] ?? date('Y-m-d');
-        $sql = "SELECT n.no_nota,n.tanggal,n.total,g.nama_gedung,p.nama_pengguna FROM nota_penjualan n JOIN gedung g ON g.id_gedung=n.id_gedung JOIN pengguna p ON p.id_pengguna=n.id_pengguna WHERE n.tanggal BETWEEN :awal AND :akhir ORDER BY n.tanggal DESC,n.id_nota DESC";
-        $stmt = db()->prepare($sql);
-        $stmt->execute([':awal' => $awal, ':akhir' => $akhir]);
-        $rows = $stmt->fetchAll();
         if (Auth::user()['peran'] === 'Penitip/Supplier') {
-            $sql = "SELECT n.no_nota,n.tanggal,d.jumlah,d.subtotal,d.komisi_satuan,pr.nama_produk FROM detail_nota d JOIN nota_penjualan n ON n.id_nota=d.id_nota JOIN produk pr ON pr.id_produk=d.id_produk WHERE pr.id_penitip=:id AND n.tanggal BETWEEN :awal AND :akhir ORDER BY n.tanggal DESC";
+            $sql = "SELECT n.no_nota,n.tanggal,d.jumlah,d.subtotal,d.komisi_satuan,pr.nama_produk
+                    FROM detail_nota d
+                    JOIN nota_penjualan n ON n.id_nota=d.id_nota
+                    JOIN produk pr ON pr.id_produk=d.id_produk
+                    WHERE pr.id_penitip=:id AND n.tanggal BETWEEN :awal AND :akhir
+                    ORDER BY n.tanggal DESC,n.id_nota DESC,d.id_detail DESC";
             $stmt = db()->prepare($sql);
             $stmt->execute([':id' => Auth::user()['id_penitip'], ':awal' => $awal, ':akhir' => $akhir]);
+            $rows = $stmt->fetchAll();
+        } else {
+            $sql = "SELECT n.no_nota,n.tanggal,g.nama_gedung,p.nama_pengguna,pr.nama_produk,pt.nama_penitip,d.jumlah,d.subtotal
+                    FROM detail_nota d
+                    JOIN nota_penjualan n ON n.id_nota=d.id_nota
+                    JOIN gedung g ON g.id_gedung=n.id_gedung
+                    JOIN pengguna p ON p.id_pengguna=n.id_pengguna
+                    JOIN produk pr ON pr.id_produk=d.id_produk
+                    JOIN penitip pt ON pt.id_penitip=pr.id_penitip
+                    WHERE n.tanggal BETWEEN :awal AND :akhir
+                    ORDER BY n.tanggal DESC,n.id_nota DESC,d.id_detail DESC";
+            $stmt = db()->prepare($sql);
+            $stmt->execute([':awal' => $awal, ':akhir' => $akhir]);
             $rows = $stmt->fetchAll();
         }
         require __DIR__ . '/../app/Views/layout.php';
