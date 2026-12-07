@@ -77,16 +77,17 @@ $menus = [
                     <div class="welcome-icon">▦</div>
                 </section>
 
+                <?php $isSupplierDash = ($user['peran'] === 'Penitip/Supplier'); ?>
                 <div class="stats-grid">
                     <article class="stat">
-                        <span>Total Produk</span>
+                        <span><?= $isSupplierDash ? 'Produk Saya' : 'Total Produk' ?></span>
                         <strong><?= number_format($stats['produk']) ?></strong>
                         <small>Produk terdaftar</small>
                     </article>
                     <article class="stat">
-                        <span>Penitip Aktif</span>
+                        <span><?= $isSupplierDash ? 'Total Terjual' : 'Penitip Aktif' ?></span>
                         <strong><?= number_format($stats['penitip']) ?></strong>
-                        <small>Mitra penitipan</small>
+                        <small><?= $isSupplierDash ? 'Pcs terjual keseluruhan' : 'Mitra penitipan' ?></small>
                     </article>
                     <article class="stat">
                         <span>Transaksi Hari Ini</span>
@@ -96,7 +97,7 @@ $menus = [
                     <article class="stat">
                         <span>Omzet Hari Ini</span>
                         <strong><?= rupiah($stats['omzet']) ?></strong>
-                        <small>Total penjualan</small>
+                        <small><?= $isSupplierDash ? 'Penjualan produk saya' : 'Total penjualan' ?></small>
                     </article>
                 </div>
 
@@ -106,7 +107,9 @@ $menus = [
                             <h3>Transaksi Terbaru</h3>
                             <p>Aktivitas penjualan terakhir</p>
                         </div>
-                        <a href="?page=penjualan" class="btn primary">+ Transaksi Baru</a>
+                        <?php if (Auth::can('penjualan')): ?>
+                            <a href="?page=penjualan" class="btn primary">+ Transaksi Baru</a>
+                        <?php endif; ?>
                     </div>
                     <div class="table-wrap">
                         <table>
@@ -172,6 +175,7 @@ $menus = [
                                 </div>
                             </div>
                             <button type="button" class="btn secondary" id="addLine">+ Tambah Produk</button>
+                            <p id="saleTotal" style="margin:12px 0 8px;font-weight:700;color:#17233d;">Estimasi Total: Rp 0</p>
                             <div class="form-actions">
                                 <button class="btn primary">Simpan Penjualan</button>
                             </div>
@@ -305,6 +309,30 @@ $menus = [
                         <input type="hidden" name="page" value="laporan">
                         <label>Dari<input type="date" name="awal" value="<?= e($awal) ?>"></label>
                         <label>Sampai<input type="date" name="akhir" value="<?= e($akhir) ?>"></label>
+                        <?php if ($user['peran'] !== 'Penitip/Supplier'): ?>
+                            <label>
+                                Gedung
+                                <select name="gedung">
+                                    <option value="0">Semua Gedung</option>
+                                    <?php foreach ($gedungs as $g): ?>
+                                        <option value="<?= $g['id_gedung'] ?>" <?= $filterGedung === (int)$g['id_gedung'] ? 'selected' : '' ?>>
+                                            <?= e($g['nama_gedung']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </label>
+                            <label>
+                                Penitip
+                                <select name="penitip">
+                                    <option value="0">Semua Penitip</option>
+                                    <?php foreach ($penitips as $pt): ?>
+                                        <option value="<?= $pt['id_penitip'] ?>" <?= $filterPenitip === (int)$pt['id_penitip'] ? 'selected' : '' ?>>
+                                            <?= e($pt['nama_penitip']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </label>
+                        <?php endif; ?>
                         <button class="btn primary">Tampilkan</button>
                     </form>
                     <div class="table-wrap">

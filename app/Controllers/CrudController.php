@@ -46,8 +46,19 @@ class CrudController
                 }
             }
             if ($page === 'stok') {
-                $data['stok_terjual'] = 0;
-                $data['stok_akhir'] = (int)$data['stok_awal'] + (int)$data['stok_masuk'];
+                $stokTerjual = 0;
+                if ($id > 0) {
+                    $existing = $model->find($id);
+                    $stokTerjual = (int)($existing['stok_terjual'] ?? 0);
+                } else {
+                    $data['stok_terjual'] = 0;
+                }
+                $stokAkhir = (int)$data['stok_awal'] + (int)$data['stok_masuk'] - $stokTerjual;
+                if ($stokAkhir < 0) {
+                    flash('Stok awal + masuk tidak boleh kurang dari stok terjual (' . $stokTerjual . ').', 'error');
+                    redirect('?page=' . $page . ($id > 0 ? '&edit=' . $id : ''));
+                }
+                $data['stok_akhir'] = $stokAkhir;
             }
             if ($page === 'produk') {
                 $data['komisi_per_pcs'] = ($data['kategori'] ?? '') === 'Makanan Berat' ? 2000 : 1000;

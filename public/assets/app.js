@@ -25,14 +25,37 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  const totalEl = document.getElementById('saleTotal');
+
+  function updateTotal() {
+    if (!wrap || !totalEl) return;
+    let total = 0;
+    wrap.querySelectorAll('.sale-line').forEach(line => {
+      const select = line.querySelector('.product-select');
+      const qtyInput = line.querySelector('input[type="number"]');
+      if (!select || !qtyInput || !select.value) return;
+      const opt = select.options[select.selectedIndex];
+      const price = parseFloat(opt ? opt.getAttribute('data-price') : '0') || 0;
+      const qty = parseInt(qtyInput.value, 10) || 0;
+      if (qty > 0) total += price * qty;
+    });
+    totalEl.textContent = 'Estimasi Total: Rp ' + total.toLocaleString('id-ID');
+  }
+
   function filterAllProducts() {
     if (!wrap) return;
     wrap.querySelectorAll('.product-select').forEach(filterOptions);
+    updateTotal();
   }
 
   if (building) {
     building.addEventListener('change', filterAllProducts);
     filterAllProducts();
+  }
+
+  if (wrap) {
+    wrap.addEventListener('change', updateTotal);
+    wrap.addEventListener('input', updateTotal);
   }
 
   const add = document.getElementById('addLine');

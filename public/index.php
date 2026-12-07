@@ -52,13 +52,43 @@ try {
 
     if ($page === 'dashboard') {
         Auth::authorize('dashboard');
-        $stats = [
-            'produk' => (int)db()->query("SELECT COUNT(*) FROM produk")->fetchColumn(),
-            'penitip' => (int)db()->query("SELECT COUNT(*) FROM penitip")->fetchColumn(),
-            'nota' => (int)db()->query("SELECT COUNT(*) FROM nota_penjualan WHERE tanggal=CURDATE()")->fetchColumn(),
-            'omzet' => (float)db()->query("SELECT COALESCE(SUM(total),0) FROM nota_penjualan WHERE tanggal=CURDATE()")->fetchColumn(),
-        ];
-        $recent = db()->query("SELECT n.no_nota,n.tanggal,n.total,g.nama_gedung FROM nota_penjualan n JOIN gedung g ON g.id_gedung=n.id_gedung ORDER BY n.id_nota DESC LIMIT 7")->fetchAll();
+        $isSupplier = Auth::user()['peran'] === 'Penitip/Supplier';
+        if ($isSupplier) {
+            $pid = (int)Auth::user()['id_penitip'];
+            $stmt = db()->prepare("SELECT COUNT(*) FROM produk WHERE id_penitip=:p");
+            $stmt->execute([':p' => $pid]);
+            $totalProduk = (int)$stmt->fetchColumn();
+
+            $stmt = db()->prepare("SELECT COALESCE(SUM(d.jumlah),0) FROM detail_nota d JOIN produk pr ON pr.id_produk=d.id_produk WHERE pr.id_penitip=:p");
+            $stmt->execute([':p' => $pid]);
+            $totalTerjual = (int)$stmt->fetchColumn();
+
+            $stmt = db()->prepare("SELECT COUNT(DISTINCT d.id_nota) FROM detail_nota d JOIN nota_penjualan n ON n.id_nota=d.id_nota JOIN produk pr ON pr.id_produk=d.id_produk WHERE pr.id_penitip=:p AND n.tanggal=CURDATE()");
+            $stmt->execute([':p' => $pid]);
+            $notaHariIni = (int)$stmt->fetchColumn();
+
+            $stmt = db()->prepare("SELECT COALESCE(SUM(d.subtotal),0) FROM detail_nota d JOIN nota_penjualan n ON n.id_nota=d.id_nota JOIN produk pr ON pr.id_produk=d.id_produk WHERE pr.id_penitip=:p AND n.tanggal=CURDATE()");
+            $stmt->execute([':p' => $pid]);
+            $omzetHariIni = (float)$stmt->fetchColumn();
+
+            $stats = [
+                'produk' => $totalProduk,
+                'penitip' => $totalTerjual,
+                'nota' => $notaHariIni,
+                'omzet' => $omzetHariIni,
+            ];
+            $stmt = db()->prepare("SELECT n.no_nota,n.tanggal,SUM(d.subtotal) AS total,g.nama_gedung FROM detail_nota d JOIN nota_penjualan n ON n.id_nota=d.id_nota JOIN gedung g ON g.id_gedung=n.id_gedung JOIN produk pr ON pr.id_produk=d.id_produk WHERE pr.id_penitip=:p GROUP BY n.id_nota,n.no_nota,n.tanggal,g.nama_gedung ORDER BY n.id_nota DESC LIMIT 7");
+            $stmt->execute([':p' => $pid]);
+            $recent = $stmt->fetchAll();
+        } else {
+            $stats = [
+                'produk' => (int)db()->query("SELECT COUNT(*) FROM produk")->fetchColumn(),
+                'penitip' => (int)db()->query("SELECT COUNT(*) FROM penitip")->fetchColumn(),
+                'nota' => (int)db()->query("SELECT COUNT(*) FROM nota_penjualan WHERE tanggal=CURDATE()")->fetchColumn(),
+                'omzet' => (float)db()->query("SELECT COALESCE(SUM(total),0) FROM nota_penjualan WHERE tanggal=CURDATE()")->fetchColumn(),
+            ];
+            $recent = db()->query("SELECT n.no_nota,n.tanggal,n.total,g.nama_gedung FROM nota_penjualan n JOIN gedung g ON g.id_gedung=n.id_gedung ORDER BY n.id_nota DESC LIMIT 7")->fetchAll();
+        }
         $viewTitle = 'Dashboard';
         require __DIR__ . '/../app/Views/layout.php';
         exit;
@@ -79,6 +109,8 @@ try {
         $viewTitle = 'Laporan Penjualan';
         $awal = $_GET['awal'] ?? date('Y-m-01');
         $akhir = $_GET['akhir'] ?? date('Y-m-d');
+        $filterGedung = (int)($_GET['gedung'] ?? 0);
+        $filterPenitip = (int)($_GET['penitip'] ?? 0);
         if (Auth::user()['peran'] === 'Penitip/Supplier') {
             $sql = "SELECT n.no_nota,n.tanggal,d.jumlah,d.subtotal,d.komisi_satuan,pr.nama_produk
                     FROM detail_nota d
@@ -90,6 +122,18 @@ try {
             $stmt->execute([':id' => Auth::user()['id_penitip'], ':awal' => $awal, ':akhir' => $akhir]);
             $rows = $stmt->fetchAll();
         } else {
+            $gedungs = db()->query("SELECT id_gedung,nama_gedung FROM gedung ORDER BY nama_gedung")->fetchAll();
+            $penitips = db()->query("SELECT id_penitip,nama_penitip FROM penitip ORDER BY nama_penitip")->fetchAll();
+            $where = ['n.tanggal BETWEEN :awal AND :akhir'];
+            $params = [':awal' => $awal, ':akhir' => $akhir];
+            if ($filterGedung > 0) {
+                $where[] = 'n.id_gedung = :gedung';
+                $params[':gedung'] = $filterGedung;
+            }
+            if ($filterPenitip > 0) {
+                $where[] = 'pr.id_penitip = :penitip';
+                $params[':penitip'] = $filterPenitip;
+            }
             $sql = "SELECT n.no_nota,n.tanggal,g.nama_gedung,p.nama_pengguna,pr.nama_produk,pt.nama_penitip,d.jumlah,d.subtotal
                     FROM detail_nota d
                     JOIN nota_penjualan n ON n.id_nota=d.id_nota
@@ -97,10 +141,10 @@ try {
                     JOIN pengguna p ON p.id_pengguna=n.id_pengguna
                     JOIN produk pr ON pr.id_produk=d.id_produk
                     JOIN penitip pt ON pt.id_penitip=pr.id_penitip
-                    WHERE n.tanggal BETWEEN :awal AND :akhir
+                    WHERE " . implode(' AND ', $where) . "
                     ORDER BY n.tanggal DESC,n.id_nota DESC,d.id_detail DESC";
             $stmt = db()->prepare($sql);
-            $stmt->execute([':awal' => $awal, ':akhir' => $akhir]);
+            $stmt->execute($params);
             $rows = $stmt->fetchAll();
         }
         require __DIR__ . '/../app/Views/layout.php';
