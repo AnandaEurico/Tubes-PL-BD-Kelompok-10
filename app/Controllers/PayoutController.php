@@ -31,6 +31,6 @@ if ($isSupplier) {
     $stmt->execute([':id'=>Auth::user()['id_penitip']]); $payouts=$stmt->fetchAll();
 } else {
     $payouts=db()->query("SELECT c.*,p.nama_penitip FROM pencairan c JOIN penitip p ON p.id_penitip=c.id_penitip ORDER BY c.id_pencairan DESC")->fetchAll();
-    $suppliers=db()->query("SELECT id_penitip,nama_penitip FROM penitip WHERE status_penitip='Aktif' ORDER BY nama_penitip")->fetchAll();
+    $suppliers=db()->query("SELECT id_penitip,nama_penitip FROM penitip ORDER BY nama_penitip")->fetchAll();
 }
 require __DIR__ . '/../Views/layout.php';

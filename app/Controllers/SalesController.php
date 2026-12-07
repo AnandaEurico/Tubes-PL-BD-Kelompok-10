@@ -30,15 +30,15 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             $stmt=$pdo->prepare("INSERT INTO detail_nota (id_nota,id_produk,jumlah,harga_satuan,komisi_satuan,subtotal) VALUES (:n,:p,:q,:h,:k,:s)");
             $stmt->execute([':n'=>$notaId,':p'=>$p['id_produk'],':q'=>$qty,':h'=>$p['harga_jual'],':k'=>$p['komisi_per_pcs'],':s'=>$line['subtotal']]);
             $done[]=['id_stok'=>$p['id_stok'],'qty'=>$qty];
-            $stmt=$pdo->prepare("UPDATE stok_harian SET stok_terjual=stok_terjual+:q,stok_akhir=stok_akhir-:q WHERE id_stok=:id AND stok_akhir>=:q");
-            $stmt->execute([':q'=>$qty,':id'=>$p['id_stok']]);
+            $stmt=$pdo->prepare("UPDATE stok_harian SET stok_terjual=stok_terjual+:q1,stok_akhir=stok_akhir-:q2 WHERE id_stok=:id AND stok_akhir>=:q3");
+            $stmt->execute([':q1'=>$qty,':q2'=>$qty,':q3'=>$qty,':id'=>$p['id_stok']]);
             if ($stmt->rowCount()!==1) throw new RuntimeException('Stok berubah saat transaksi diproses. Silakan ulangi.');
         }
         flash("Transaksi {$noNota} berhasil. Total ".rupiah($total).'.');
     } catch(Throwable $e) {
         foreach($done as $change) {
-            $stmt=$pdo->prepare("UPDATE stok_harian SET stok_terjual=GREATEST(0,stok_terjual-:q),stok_akhir=stok_akhir+:q WHERE id_stok=:id");
-            $stmt->execute([':q'=>$change['qty'],':id'=>$change['id_stok']]);
+            $stmt=$pdo->prepare("UPDATE stok_harian SET stok_terjual=GREATEST(0,stok_terjual-:q1),stok_akhir=stok_akhir+:q2 WHERE id_stok=:id");
+            $stmt->execute([':q1'=>$change['qty'],':q2'=>$change['qty'],':id'=>$change['id_stok']]);
         }
         if ($notaId) {
             $stmt=$pdo->prepare("DELETE FROM detail_nota WHERE id_nota=:id"); $stmt->execute([':id'=>$notaId]);

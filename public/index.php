@@ -54,7 +54,7 @@ try {
         Auth::authorize('dashboard');
         $stats = [
             'produk' => (int)db()->query("SELECT COUNT(*) FROM produk")->fetchColumn(),
-            'penitip' => (int)db()->query("SELECT COUNT(*) FROM penitip WHERE status_penitip='Aktif'")->fetchColumn(),
+            'penitip' => (int)db()->query("SELECT COUNT(*) FROM penitip")->fetchColumn(),
             'nota' => (int)db()->query("SELECT COUNT(*) FROM nota_penjualan WHERE tanggal=CURDATE()")->fetchColumn(),
             'omzet' => (float)db()->query("SELECT COALESCE(SUM(total),0) FROM nota_penjualan WHERE tanggal=CURDATE()")->fetchColumn(),
         ];
