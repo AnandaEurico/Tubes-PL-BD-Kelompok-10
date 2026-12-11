@@ -1,5 +1,5 @@
 DROP DATABASE IF EXISTS db_penitipan_kantin;
-CREATE DATABASE db_penitipan_kantin CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE db_penitipan_kantin;
 USE db_penitipan_kantin;
 
 CREATE TABLE gedung (
@@ -7,7 +7,7 @@ CREATE TABLE gedung (
     nama_gedung        VARCHAR(50) NOT NULL,
     status_operasional ENUM('Aktif','Nonaktif') NOT NULL DEFAULT 'Aktif',
     PRIMARY KEY (id_gedung)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+)
 
 CREATE TABLE penitip (
     id_penitip    INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -16,7 +16,7 @@ CREATE TABLE penitip (
     no_rekening   VARCHAR(30)  NULL,
     status_penitip ENUM('Mahasiswa','Staf','Penitip Luar') NOT NULL DEFAULT 'Staf',
     PRIMARY KEY (id_penitip)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+)
 
 CREATE TABLE pengguna (
     id_pengguna   INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -29,7 +29,7 @@ CREATE TABLE pengguna (
     PRIMARY KEY (id_pengguna),
     UNIQUE KEY uq_pengguna_username (username),
     CONSTRAINT fk_pengguna_penitip FOREIGN KEY (id_penitip) REFERENCES penitip(id_penitip) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+)
 
 CREATE TABLE produk (
     id_produk          INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -41,7 +41,7 @@ CREATE TABLE produk (
     tanggal_kadaluarsa DATE NULL,
     PRIMARY KEY (id_produk),
     CONSTRAINT fk_produk_penitip FOREIGN KEY (id_penitip) REFERENCES penitip(id_penitip) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+)
 
 CREATE TABLE stok_harian (
     id_stok     INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -56,7 +56,7 @@ CREATE TABLE stok_harian (
     UNIQUE KEY uq_stok_harian (id_produk, id_gedung, tanggal),
     CONSTRAINT fk_stok_produk FOREIGN KEY (id_produk) REFERENCES produk(id_produk) ON DELETE CASCADE,
     CONSTRAINT fk_stok_gedung FOREIGN KEY (id_gedung) REFERENCES gedung(id_gedung) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+)
 
 CREATE TABLE pencairan (
     id_pencairan        INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -73,7 +73,7 @@ CREATE TABLE pencairan (
     PRIMARY KEY (id_pencairan),
     CONSTRAINT fk_pencairan_penitip FOREIGN KEY (id_penitip) REFERENCES penitip(id_penitip) ON DELETE CASCADE,
     CONSTRAINT fk_pencairan_admin FOREIGN KEY (id_pengguna_pencair) REFERENCES pengguna(id_pengguna) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+)
 
 CREATE TABLE nota_penjualan (
     id_nota     INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -87,7 +87,7 @@ CREATE TABLE nota_penjualan (
     UNIQUE KEY uq_nota_no (no_nota),
     CONSTRAINT fk_nota_gedung FOREIGN KEY (id_gedung) REFERENCES gedung(id_gedung) ON DELETE CASCADE,
     CONSTRAINT fk_nota_pengguna FOREIGN KEY (id_pengguna) REFERENCES pengguna(id_pengguna) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+)
 
 CREATE TABLE detail_nota (
     id_detail      INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -102,7 +102,7 @@ CREATE TABLE detail_nota (
     CONSTRAINT fk_detail_nota FOREIGN KEY (id_nota) REFERENCES nota_penjualan(id_nota) ON DELETE CASCADE,
     CONSTRAINT fk_detail_produk FOREIGN KEY (id_produk) REFERENCES produk(id_produk) ON DELETE CASCADE,
     CONSTRAINT fk_detail_pencairan FOREIGN KEY (id_pencairan) REFERENCES pencairan(id_pencairan) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+)
 
 INSERT INTO gedung (nama_gedung, status_operasional) VALUES
  ('Gedung F', 'Aktif'), ('Gedung G', 'Aktif'), ('Gedung B', 'Nonaktif');
