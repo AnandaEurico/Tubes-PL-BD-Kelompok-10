@@ -58,8 +58,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('?page=penjualan');
     }
 
-    // MyISAM tidak menyediakan transaksi rollback. Validasi dilakukan sebelum penulisan,
-    // lalu setiap langkah diperiksa dan dicatat untuk kompensasi jika terjadi kegagalan.
     $pdo = db();
     $notaId = null;
     $done = [];

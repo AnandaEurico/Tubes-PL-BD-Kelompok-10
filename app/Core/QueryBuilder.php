@@ -1,8 +1,4 @@
 <?php
-/**
- * Query Builder kecil berbasis PDO.
- * Semua nilai tetap dikirim melalui prepared statement.
- */
 class QueryBuilder
 {
     private PDO $pdo;

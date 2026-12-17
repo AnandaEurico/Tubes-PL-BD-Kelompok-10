@@ -1,7 +1,7 @@
 <?php
 return [
     'app_name' => 'KantinKu',
-    'base_url' => '', // Kosongkan untuk deteksi otomatis. Isi jika dipasang di subfolder.
+    'base_url' => '',
     'timezone' => 'Asia/Makassar',
     'db' => [
         'host' => '127.0.0.1',
